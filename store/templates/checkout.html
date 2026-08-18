@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load i18n my_filters %}
+{% load static %}
+{% block content %}
+  {% include 'common/page_title.html' with title='Checkout' %}
+  <div class="bg-white py-4">
+    <h1 class="text-center text-secondary">الدفع</h1>
+  </div>
+  <div class="container my-5">
+    <div class="row bd-highlight">
+      <div class="col-md-12">
+        <h4 class="my-3 text-center">
+          <div class="alert alert-success py-3">
+            <h3 class="text-center">{% trans 'Amount to pay' %}</h3>
+            <h3 class="text-center">{{ total|currency }}</h3>
+          </div>
+        </h4>
+      </div>
+      <div class="col-12">
+        <h4 class="my-3">{% trans 'Your information' %}</h4>
+        <div class="card">
+          <div class="card-body">
+            <form id="form-user-info">
+              {% csrf_token %}
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="firstNameInput" class="form-label">{% trans 'First Name' %}</label>
+                    <input type="text" class="form-control" id="firstNameInput" name="first_name" required />
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="lastNameInput" class="form-label">{% trans 'Last Name' %}</label>
+                    <input type="text" class="form-control" id="lastNameInput" name="last_name" required />
+                  </div>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="emailInput" class="form-label">{% trans 'Email' %}</label>
+                <input type="email" class="form-control" id="emailInput" name="email" required />
+              </div>
+              <div class="mb-3">
+                  <label for="phoneInput" class="form-label">
+                      {% trans 'Phone Number' %}
+                  </label>
+                  <input type="tel"
+                        class="form-control"
+                        id="phoneInput"
+                        name="phone"
+                        required />
+              </div>
+              <div class="mb-3">
+                <label for="addressInput" class="form-label">{% trans 'Home Address' %}</label>
+                <input type="text" class="form-control" id="addressInput" name="address" required />
+              </div>
+              
+            </form>
+          </div>
+        </div>
+        <h4 class="my-3 fw-bold">{% trans "Payment Method" %}</h4>
+        <div class="row g-3">
+          <!-- Paypal Option -->
+          <div class="col-md-6">
+            <div class="card payment-card h-100 border rounded-3 p-3 shadow-sm text-center" role="button" id="paypal-option" onclick="createPaypalSession()">
+              <div class="card-body d-flex flex-column align-items-center justify-content-center py-3">
+                <i class="lni lni-paypal-original text-primary display-4 mb-2"></i>
+                <h5 class="card-title fw-bold text-dark mb-0">{% trans "Paypal" %}</h5>
+              </div>
+            </div>
+          </div>
+
+          <!-- Credit Card Option -->
+          <div class="col-md-6">
+            <div class="card payment-card h-100 border rounded-3 p-3 shadow-sm text-center" role="button" id="stripe-option" onClick='createStripeSession()'>
+              <div class="card-body d-flex flex-column align-items-center justify-content-center py-3">
+                <i class="lni lni-credit-cards text-success display-4 mb-2"></i>
+                <h5 class="card-title fw-bold text-dark mb-0">{% trans "Credit Card" %}</h5>
+              </div>
+            </div>
+          </div>
+
+          <!-- Containers for forms -->
+          <div class="col-md-12">
+            <div id="payment-form-container">
+              <div id="stripe-card" class="card border-0 shadow-sm rounded-3 my-3 p-4 bg-light" style="display: none">
+                <form id="payment-form">
+                  <div id="payment-element"></div>
+                  <button id="stripe-submit" class="btn btn-primary w-100 py-2 mt-3 fw-bold rounded-2">
+                    {% trans 'Pay Now' %}
+                  </button>
+                </form>
+              </div>
+              <div id="paypal-card" class="card border-0 shadow-sm rounded-3 my-3 p-4 bg-light" style="display: none"></div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

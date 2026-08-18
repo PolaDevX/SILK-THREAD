@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us{% endblock title %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold">{{ about.title }}</h1>
+        <p class="lead text-muted">
+            {{ about.subtitle }}
+        </p>
+    </div>
+
+    <div class="row align-items-center">
+
+        <div class="col-md-6">
+            <h2>{{ about.who_we_are_title }}</h2>
+
+            <p class="text-muted">
+                {{ about.who_we_are_text }}
+            </p>
+        </div>
+
+        <div class="col-md-6">
+            <img
+                src="{{ about.image.url }}"
+                class="img-fluid rounded"
+                alt="About us"
+            >
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

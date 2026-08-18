@@ -1,0 +1,59 @@
+{% load i18n %}
+{% load my_filters %}
+<div class="col mb-5">
+    <div class="card h-100">
+
+        <!-- Product image -->
+        <img class="card-img-top" src="{{ product.image.url}}" alt="Product" />
+
+        <!-- Product details -->
+        <div class="card-body p-4">
+
+            <div class="text-center">
+
+                <!-- Brand / Product name -->
+                <h6 class="card-subtitle mb-2 text-muted">
+                    {{ product.brand.name }}
+                </h6>
+
+                <h5 class="card-title"> {{ product.name }} </h5>
+
+                <!-- Product price -->
+                <span>
+                   {{ product.price|currency }}
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- Product actions -->
+        <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
+
+            <div class="d-flex justify-content-center gap-2">
+
+                <!-- View product -->
+                <a
+                    class="btn btn-outline-dark"
+                    href="{% url 'store.product' product.id %}"
+                >
+                    {% trans "View Product" %}
+                </a>
+
+                <!-- Add to cart -->
+                <button
+                    type="button"
+                    class="btn btn-dark"
+                    data-url="{% url 'store.cart_add' product.id %}"
+                    onclick="cartAdd(this.dataset.url)"
+                >
+                    <i class="bi-cart-fill me-1"></i>
+                    {% trans "Add to cart" %}
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,15 @@
+{% load i18n %}
+<form class="flex-grow-1 mx-3" action={% url 'store.category' %}>
+  <div class="input-group">
+    <input type="text" class="form-control" name='query' style="flex: 1;" value='{{ request.GET.query }}' placeholder="Search..." />
+    <select class="form-select" name='category' style="max-width: 130px;">
+      <option>{% trans "All Categories" %}</option>
+      {% for category in categories %}
+        <option value="{{ category.id }}" {% if category.id|stringformat:"i" == request.GET.category %} selected {% endif %}>{{ category.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-primary px-3" type="submit">
+        <i class="bi bi-search"></i>
+    </button>
+  </div>
+</form>

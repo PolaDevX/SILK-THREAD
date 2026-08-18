@@ -1,0 +1,351 @@
+{% extends 'base.html' %}
+{% load i18n my_filters %}
+{% load static %}
+
+{% block content %}
+{% csrf_token %}
+    {% include 'common/page_title.html' with title='cart' %}
+        <style>
+            .cart-wrapper {
+                background-color: #f8f9fa;
+                min-height: 100vh;
+                padding: 40px 0;
+            }
+
+            .product-card {
+                background: white;
+                border-radius: 12px;
+                transition: transform 0.2s;
+            }
+
+            .product-card:hover {
+                transform: translateY(-2px);
+            }
+
+            .quantity-input {
+                width: 60px;
+                text-align: center;
+                border: 1px solid #dee2e6;
+                border-radius: 6px;
+            }
+
+            .product-image {
+                width: 100px;
+                height: 100px;
+                object-fit: cover;
+                border-radius: 8px;
+            }
+
+            .summary-card {
+                background: white;
+                border-radius: 12px;
+                position: sticky;
+                top: 20px;
+            }
+
+            .checkout-btn {
+                background: linear-gradient(135deg, #6366f1, #4f46e5);
+                border: none;
+                transition: transform 0.2s;
+            }
+
+            .checkout-btn:hover {
+                transform: translateY(-2px);
+                background: linear-gradient(135deg, #4f46e5, #4338ca);
+            }
+
+            .remove-btn {
+                color: #dc2626;
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+
+            .remove-btn:hover {
+                color: #991b1b;
+            }
+
+            .quantity-btn {
+                width: 28px;
+                height: 28px;
+                padding: 0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 6px;
+                background: #f3f4f6;
+                border: none;
+                transition: all 0.2s;
+            }
+
+            .quantity-btn:hover {
+                background: #e5e7eb;
+            }
+
+            .discount-badge {
+                background: #dcfce7;
+                color: #166534;
+                font-size: 0.875rem;
+                padding: 4px 8px;
+                border-radius: 6px;
+            }
+        </style>
+
+
+        <div class="cart-wrapper">
+
+            <div class="container">
+
+                <div class="row g-4">
+
+                    <!-- Cart Items -->
+                    <div class="col-lg-8">
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+
+                            <h4 class="mb-0">
+                                Shopping Cart
+                            </h4>
+
+                            <span class="text-muted">
+                                {{ cart_products|length }} items
+                            </span>
+
+                        </div>
+
+
+                        <!-- Product Cards -->
+                        <div class="d-flex flex-column gap-3">
+
+                            {% for product in cart_products %}
+                            <!-- Product 1 -->
+                                <div class="product-card p-3 shadow-sm">
+
+                                    <div class="row align-items-center">
+
+                                        <div class="col-md-2">
+
+                                            <img
+                                                src="{{ product.image.url }}"
+                                                alt="{{ product.name }}"
+                                                class="product-image"
+                                            >
+
+                                        </div>
+
+
+                                        <div class="col-md-4">
+
+                                            <h6 class="mb-1">
+                                                {{ product.name }}
+                                            </h6>
+
+                                            <p class="text-muted mb-0">
+                                                {{ product.brand.name }}
+                                            </p>
+
+                                            {% if product.discount %}
+                                                <span class="discount-badge mt-2">
+                                                    {{ product.discount }}% OFF
+                                                </span>
+                                            {% endif %}
+
+                                        </div>
+
+
+                                       <div class="col-md-3">
+
+                                        <div class="d-flex align-items-center gap-2">
+
+                                            <button
+                                                class="quantity-btn"
+                                                type="button"
+                                                data-url="{% url 'store.cart_update' product.id %}"
+                                                data-action="decrease"
+                                                onclick="cartUpdate(this)"
+                                            >
+                                                -
+                                            </button>
+
+                                            <!-- التعديل هنا: غيرنا الـ span إلى input عشان يقرأ الكمية الصحيحة للـ JS -->
+                                            <input 
+                                                type="text" 
+                                                class="quantity-input item-qty" 
+                                                value="{{ product.qty|default:1 }}" 
+                                                readonly
+                                            >
+
+                                            <button
+                                                class="quantity-btn"
+                                                type="button"
+                                                data-url="{% url 'store.cart_update' product.id %}"
+                                                data-action="increase"
+                                                onclick="cartUpdate(this)"
+                                            >
+                                                +
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                            
+                                        <div class="col-md-2">
+
+                                            <span class="fw-bold">
+                                                {{ product.price|currency }}
+                                            </span>
+
+                                        </div>
+
+
+                                        <div class="col-md-1">
+                                            <button class="btn remove-btn p-0 border-0 bg-transparent" type="button" data-url="{% url 'store.cart_remove' product.id %}" onClick="cartRemove(this.dataset.url)">
+                                                <i class="bi bi-trash fs-5"></i>
+                                            </button>
+                                        </div>
+
+                            
+                                    </div> 
+                                </div>
+                            {% endfor %}
+                        </div>                                  
+                    </div> 
+                    {% if cart_total > 0 %} 
+                        <!-- Order Summary -->
+                        <div class="col-lg-4">
+
+                            <div class="summary-card p-4 shadow-sm">
+
+                                <h5 class="mb-4">
+                                    Order Summary
+                                </h5>
+
+
+                                <div class="d-flex justify-content-between mb-3">
+
+                                    <span class="text-muted">
+                                        Subtotal
+                                    </span>
+
+                                    <span>
+                                        {{ cart_total }}
+                                    </span>
+
+                                </div>
+
+
+                                <div class="d-flex justify-content-between mb-3">
+
+                                    <span class="text-muted">
+                                        Discount
+                                    </span>
+
+                                    <span class="text-success">
+                                        -{{ discount_total|currency }}
+                                    </span>
+
+                                </div>
+
+
+                                <div class="d-flex justify-content-between mb-3">
+
+                                    <span class="text-muted">
+                                        Shipping
+                                    </span>
+
+                                    <span>
+                                        $5.00
+                                    </span>
+
+                                </div>
+
+
+                                <hr>
+
+
+                                <div class="d-flex justify-content-between mb-4">
+
+                                    <span class="fw-bold">
+                                        Total
+                                    </span>
+
+                                    <span class="fw-bold">
+                                        {{ total|currency }}
+                                    </span>
+
+                                </div>
+
+                                <!-- Promo Code -->
+                                <form method="POST" action="{% url 'store.apply_coupon' %}">
+                                    {% csrf_token %}
+
+                                    <div class="input-group">
+                                        <input
+                                            type="text"
+                                            name="code"
+                                            class="form-control"
+                                            placeholder="Promo code"
+                                            value="{{ request.session.coupon_code|default:'' }}"
+                                            required
+                                        >
+
+                                        <button
+                                            class="btn btn-outline-secondary"
+                                            type="submit"
+                                        >
+                                            Apply
+                                        </button>
+                                    </div>
+                                </form>
+
+
+                                <a 
+                                    href="{% url 'store.checkout' %}" 
+                                    class="btn mt-3 btn-primary checkout-btn w-100 mb-3 d-flex align-items-center justify-content-center"
+                                >
+                                    Proceed to Checkout
+                                </a>
+
+
+                                <div class="d-flex justify-content-center gap-2">
+
+                                    <i class="bi bi-shield-check text-success"></i>
+
+                                    <small class="text-muted">
+                                        Secure checkout
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    {% endif %}
+
+                    {% if not cart_products %}
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card border-0 shadow-sm rounded-4 p-5 text-center my-4 bg-white">
+                                    <div class="mb-3">
+                                        <i class="bi bi-cart-x display-1 text-muted"></i>
+                                    </div>
+                                    <h3 class="fw-bold text-dark mb-2">{% trans "Your cart is empty" %}</h3>
+                                    <p class="text-muted mb-4">Looks like you haven't added anything to your cart yet.</p>
+                                    <div>
+                                        <a href="{% url 'store.home' %}" class="btn btn-primary px-4 py-2 rounded-3 shadow-sm">
+                                            <i class="bi bi-arrow-left me-2"></i>Continue Shopping
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+{% endblock %}
